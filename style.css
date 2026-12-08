@@ -1,0 +1,157 @@
+/* ---------- General Body ---------- */
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: url('images/army_bg.jpg') no-repeat center center fixed;
+    background-size: cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    color: #fff;
+}
+
+/* ---------- Container (Form Box) ---------- */
+.container {
+    width: 380px;
+    background: rgba(0,0,0,0.75);
+    padding: 40px 30px;
+    border-radius: 15px;
+    box-shadow: 0 0 25px #000;
+    transition: 0.5s;
+    position: relative;
+}
+
+/* ---------- Form Title ---------- */
+.form-title {
+    text-align: center;
+    font-size: 28px;
+    font-weight: bold;
+    color: #FFD700; /* Golden headings */
+    margin-bottom: 30px;
+}
+
+/* ---------- Input Group ---------- */
+.input-group {
+    position: relative;
+    margin-bottom: 25px;
+}
+
+.input-group i {
+    position: absolute;
+    top: 12px;
+    left: 10px;
+    color: #FFD700;
+    font-size: 18px;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 12px 12px 12px 35px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 16px;
+    outline: none;
+}
+
+.input-group input::placeholder {
+    color: #ccc;
+}
+
+/* ---------- Labels ---------- */
+.input-group label {
+    display: none;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+    width: 100%;
+    padding: 12px;
+    background-color: #228B22; /* Forest Green */
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn:hover {
+    background-color: #32CD32; /* Lime Green */
+}
+
+/* ---------- OR Divider ---------- */
+.or {
+    text-align: center;
+    margin: 15px 0;
+    color: #FFD700;
+    font-weight: bold;
+}
+
+/* ---------- Social Icons ---------- */
+.icons {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.icons i {
+    font-size: 28px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.icons i:hover {
+    color: #32CD32;
+}
+
+/* ---------- Links ---------- */
+.links {
+    text-align: center;
+    margin-top: 10px;
+}
+
+.links p {
+    margin: 5px 0;
+}
+
+.links button {
+    background: none;
+    border: none;
+    color: #FFD700;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.links button:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Recover Password ---------- */
+.recover {
+    text-align: right;
+    margin: -10px 0 15px 0;
+}
+
+.recover a {
+    color: #FFD700;
+    text-decoration: none;
+}
+
+.recover a:hover {
+    text-decoration: underline;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 480px) {
+    .container {
+        width: 90%;
+        padding: 30px 20px;
+    }
+}

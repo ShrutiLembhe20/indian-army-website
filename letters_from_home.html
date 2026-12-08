@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Letters from Home</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f7f9f8;
+      color: #333;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: linear-gradient(90deg, #0b6623, #124a12);
+      color: white;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .letters-section {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 1rem;
+    }
+
+    .letter-card {
+      background: white;
+      border-left: 6px solid #0b6623;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      padding: 1rem 1.5rem;
+      margin-bottom: 1.5rem;
+      transition: transform 0.2s ease;
+    }
+
+    .letter-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .letter-card img {
+      width: 100%;
+      max-height: 250px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-top: 0.5rem;
+    }
+
+    .letter-sender {
+      font-weight: bold;
+      color: #124a12;
+      margin-top: 0.5rem;
+    }
+
+    .letter-date {
+      font-size: 0.9rem;
+      color: gray;
+    }
+
+    footer {
+      background: #124a12;
+      color: white;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    /* Form styling */
+    .add-letter {
+      background: #e9f5eb;
+      padding: 1.5rem;
+      border-radius: 10px;
+      max-width: 700px;
+      margin: 2rem auto;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .add-letter h2 {
+      color: #0b6623;
+      text-align: center;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    input, textarea {
+      padding: 0.7rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+    }
+
+    input[type="file"] {
+      border: none;
+    }
+
+    button {
+      background: #0b6623;
+      color: white;
+      border: none;
+      padding: 0.8rem;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background: #124a12;
+    }
+
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>💌 Letters from Home</h1>
+    <p>Messages of love, pride, and hope for our brave soldiers</p>
+  </header>
+
+  <section class="letters-section" id="lettersContainer">
+    <div class="letter-card">
+      <p>Dear Soldier,</p>
+      <p>Thank you for protecting us and keeping our nation safe. We pray for your health and strength every day. You are our real hero!</p>
+      <img src="C:\xampp\htdocs\indian_army_website\images\army.jpg" alt="Letter Image">
+      <p class="letter-sender">– Aditi Sharma, Class 8</p>
+      <p class="letter-date">Sent on: 15 August 2025</p>
+    </div>
+
+    <div class="letter-card">
+      <p>Respected Soldier,</p>
+      <p>Whenever I see the Indian flag, I think of your sacrifices. My family and I are proud of you. Jai Hind!</p>
+      <img src="C:\xampp\htdocs\indian_army_website\images\proud.jpg" alt="Letter Image">
+      <p class="letter-sender">– Rajesh Kumar, Delhi</p>
+      <p class="letter-date">Sent on: 26 January 2025</p>
+    </div>
+  </section>
+
+  <section class="add-letter">
+    <h2>✉️ Send Your Letter</h2>
+    <form id="letterForm">
+      <input type="text" id="senderName" placeholder="Your Name" required>
+      <textarea id="message" rows="4" placeholder="Write your message..." required></textarea>
+      <input type="file" id="imageUpload" accept="image/*">
+      <button type="submit">Submit Letter</button>
+    </form>
+  </section>
+
+  <footer>
+    <p>🇮🇳 Jai Hind | Letters From Home</p>
+  </footer>
+
+  <script>
+    const form = document.getElementById('letterForm');
+    const lettersContainer = document.getElementById('lettersContainer');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('senderName').value;
+      const message = document.getElementById('message').value;
+      const fileInput = document.getElementById('imageUpload');
+      const file = fileInput.files[0];
+
+      const letterCard = document.createElement('div');
+      letterCard.classList.add('letter-card');
+
+      const date = new Date().toLocaleDateString();
+
+      let imageTag = '';
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          imageTag = `<img src="${e.target.result}" alt="User Letter Image">`;
+          letterCard.innerHTML = `
+            <p>Dear Soldier,</p>
+            <p>${message}</p>
+            ${imageTag}
+            <p class="letter-sender">– ${name}</p>
+            <p class="letter-date">Sent on: ${date}</p>
+          `;
+          lettersContainer.prepend(letterCard);
+          form.reset();
+        };
+        reader.readAsDataURL(file);
+      } else {
+        letterCard.innerHTML = `
+          <p>Dear Soldier,</p>
+          <p>${message}</p>
+          <p class="letter-sender">– ${name}</p>
+          <p class="letter-date">Sent on: ${date}</p>
+        `;
+        lettersContainer.prepend(letterCard);
+        form.reset();
+      }
+    });
+  </script>
+
+</body>
+</html>

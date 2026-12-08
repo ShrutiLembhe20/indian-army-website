@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title> FAQ'S Indian Army </title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+.accordion {
+  background-color: #eee;
+  color: #444;
+  cursor: pointer;
+  padding: 18px;
+  width: 100%;
+  border: none;
+  text-align: left;
+  outline: none;
+  font-size: 15px;
+  transition: 0.4s;
+}
+
+.active, .accordion:hover {
+  background-color: #ccc;
+}
+
+.accordion:after {
+  content: '\002B';
+  color: #777;
+  font-weight: bold;
+  float: right;
+  margin-left: 5px;
+}
+
+.active:after {
+  content: "\2212";
+}
+
+.panel {
+  padding: 0 18px;
+  background-color: white;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.2s ease-out;
+}
+a{
+  text-decoration: none;
+}
+button{
+  text-transform: capitalize;
+}
+</style>
+</head>
+<body>
+
+<h1 align="center">FAQ'S related Indian Army</h1>
+<button class="accordion">I have qualified in CDSE. When is my date of interview?</button>
+<div class="panel"style="font-size: 20px; text-align:justify;">
+  <p>After the declaration of result by UPSC, the interviews are normally conducted after 45 to 60 days.
+     You can see your SSB interview details on www.joinindianarmy.nic.in</p>
+</div>
+<br>
+
+<button class="accordion">What are the avenues available to me to join army at Graduate level?</button>
+<div class="panel"style="font-size: 20px; text-align:justify;">
+  <p><li>Following entries are available</li>
+<li>IMA</li>
+<li>OTA</li>
+<li>NCC Spl Entry Scheme<li>
+<li>TGC</li>
+<li>UES. For complete details visit our website www.joinindianarmy.nic.in</li></p>
+</div>
+<br>
+
+<button class="accordion"> I am having problem in my eye sight.
+   Am I eligible for the Service Selection Board (SSB) interview?</button>
+<div class="panel" style="font-size: 20px; text-align:justify;">
+  <p>The medical standards for joining Armed forces are laid down. 
+    They are different for different categories.
+    For details please visit websitewww.joinindianarmy.nic.in </p>
+</div>
+<br>
+
+<button class="accordion">What are the avenues available to me to join army as a technical graduate?</button>
+<div class="panel" style="font-size: 20px; text-align:justify;">
+  <p>Technical Graduate course and UES course for Permanent commission and Short Service Commission are available. 
+    For details visit websitewww.joinindianarmy.nic.in.</p>
+</div>
+<br>
+
+<button class="accordion">The documents of my son were deposited in the College or University. 
+  You are telling that he should bring the original documents for the interview.
+   What can we do?</button>
+<div class="panel" style="font-size: 20px; text-align:justify;">
+  <p>You are advised to get photocopy duly attested by Gazetted Officer while coming for SSB interview. However originals will have to be produced at the time of joining the Academy.
+ </p>
+</div>
+<br>
+
+<button class="accordion">Can I apply without Aadhar number?</button>
+<div class="panel" style="font-size: 20px; text-align:justify;">
+  <p>You may apply, but you are advised to obtain the same at the earliest and update it in your profile for ease in biometric identification during recruitment/selection.</p>
+</div>
+<br>
+
+<button class="accordion">I had given the address of Delhi in the application. Now I shifted to Kanpur?</button>
+<div class="panel" style="font-size: 20px; text-align:justify;">
+  <p>Check details of your SSB interview on this website. You can download the instructions and report to the concerned Selection Centre. Write an application to the ADG Rtg, Rtg-6, West Block-III, RK Puram, New Delhi regarding change of address.</p>
+</div>
+<br>
+
+<button class="accordion">Is there minimum percentage laid down for National Defence Academy (NDA) and Combined Defence Service (CDS) examination?</button>
+<div class="panel" style="font-size: 20px; text-align:justify;">
+  <p>No, you have to pass your minimum education qualification and appear for the examination conducted by the UPSC.</p>
+</div>
+<br>
+
+<script>
+var acc = document.getElementsByClassName("accordion");
+var i;
+
+for (i = 0; i < acc.length; i++) {
+  acc[i].addEventListener("click", function() {
+    this.classList.toggle("active");
+    var panel = this.nextElementSibling;
+    if (panel.style.maxHeight) {
+      panel.style.maxHeight = null;
+    } else {
+      panel.style.maxHeight = panel.scrollHeight + "px";
+    } 
+  });
+}
+</script>
+
+</body>
+</html>

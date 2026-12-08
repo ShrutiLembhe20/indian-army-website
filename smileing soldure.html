@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Indian Army — Dashboard Wishes (Birthdays & Joining Anniversaries)</title>
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#fff; --ink:#0f172a; --muted:#64748b; --brand:#1e3a8a; --accent:#16a34a; --warn:#f59e0b; --danger:#e11d48;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,Segoe UI,Roboto,Inter,Arial}
+  header{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;padding:22px}
+  header h1{margin:0;font-size:20px}
+  header small{opacity:.9}
+  .wrap{max-width:1100px;margin:18px auto;padding:0 14px}
+  .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:0 12px 30px rgba(2,6,23,.08);padding:16px}
+  h2{margin:0 0 10px 0;font-size:18px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  input,button,select{padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px;background:#fff}
+  input[type="date"]{padding-right:6px}
+  button{cursor:pointer}
+  button.primary{background:var(--brand);color:#fff;border-color:transparent}
+  button.ghost{background:#f1f5f9}
+  button.danger{background:var(--danger);color:#fff;border-color:transparent}
+  .muted{color:var(--muted)}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px dashed #cbd5e1;border-radius:999px;background:#f8fafc;color:#0f172a}
+  .list{display:grid;gap:10px}
+  .soldier{display:flex;justify-content:space-between;align-items:center;border:1px solid #e2e8f0;border-radius:12px;padding:10px}
+  .soldier .meta{font-size:12px;color:var(--muted)}
+  .wishes{display:grid;gap:10px}
+  .wish{display:flex;gap:12px;align-items:center;border:1px solid #e2e8f0;border-radius:12px;padding:12px}
+  .icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:18px}
+  .icon.bday{background:#fef3c7}
+  .icon.ann{background:#dcfce7}
+  .when{font-size:12px;color:var(--muted)}
+  .tag{font-size:12px;padding:2px 8px;border-radius:999px;background:#eef2ff;color:#1e3a8a;border:1px solid #c7d2fe}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sep{height:1px;background:#e5e7eb;margin:10px 0}
+  footer{padding:14px 0;text-align:center;color:var(--muted)}
+  /* lightweight confetti */
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+  .confetti i{position:absolute;top:-10px;width:8px;height:12px;opacity:.9;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{
+    to{transform:translateY(110vh) rotate(720deg)}
+  }
+  .tools{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header>
+  <h1>Indian Army — Dashboard Wishes</h1>
+  <small>Birthday & Joining-anniversary wishes to boost morale of soldiers.</small>
+</header>
+
+<div class="wrap grid">
+  <!-- Left: Dashboard -->
+  <section class="card">
+    <h2>Today’s Wishes</h2>
+    <div id="todayWishes" class="wishes"></div>
+    <div class="sep"></div>
+    <div class="two-col">
+      <div>
+        <h2>Upcoming Birthdays (30 days)</h2>
+        <div id="upcomingBirthdays" class="wishes"></div>
+      </div>
+      <div>
+        <h2>Upcoming Anniversaries (30 days)</h2>
+        <div id="upcomingAnniversaries" class="wishes"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right: Manage Soldiers -->
+  <aside class="card">
+    <h2>Manage Soldiers</h2>
+    <form id="form" class="row" onsubmit="return addOrUpdateSoldier(event)">
+      <input type="hidden" id="sid"/>
+      <input id="name" placeholder="Full name" required style="flex:1 1 180px"/>
+      <input id="unit" placeholder="Unit / Coy" style="flex:1 1 120px"/>
+      <input id="dob" type="date" required title="Date of Birth"/>
+      <input id="doj" type="date" required title="Joining Date"/>
+      <button class="primary" type="submit">Save</button>
+      <button class="ghost" type="button" onclick="resetForm()">Clear</button>
+    </form>
+    <div class="sep"></div>
+    <div class="tools">
+      <span class="pill"><strong>Today:</strong> <span id="todayTag"></span></span>
+      <span class="pill"><strong>Total soldiers:</strong> <span id="countTag">0</span></span>
+      <button class="ghost" onclick="seed()">Seed Examples</button>
+      <button class="danger" onclick="purge()">Clear All</button>
+    </div>
+    <div class="sep"></div>
+    <div class="list" id="soldierList"></div>
+  </aside>
+</div>
+
+<footer>
+  <small>Local-only demo (HTML/CSS/JS). Data stored in your browser.</small>
+</footer>
+
+<!-- Confetti container -->
+<div class="confetti" id="confetti"></div>
+
+<script>
+/* ------------------------ Storage & Utils ------------------------ */
+const LS_KEY = 'army_soldiers';
+const $ = q => document.querySelector(q);
+const $$ = q => Array.from(document.querySelectorAll(q));
+
+function uid(){ return (crypto.randomUUID && crypto.randomUUID()) || 'id_'+Math.random().toString(36).slice(2); }
+
+function load(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)) || [] }catch{ return [] } }
+function save(arr){ localStorage.setItem(LS_KEY, JSON.stringify(arr)); }
+
+function toISO(d){ return d.toISOString().slice(0,10); }
+function fmt(dateStr){ return new Date(dateStr).toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'}); }
+
+function today(){
+  const now = new Date();
+  return { y: now.getFullYear(), m: now.getMonth()+1, d: now.getDate(), iso: toISO(now) };
+}
+function monthDay(dateStr){ const [y,m,d] = dateStr.split('-').map(Number); return {m,d}; }
+function yearsBetween(fromISO, refISO){ // full years elapsed
+  const a = new Date(fromISO), b = refISO ? new Date(refISO) : new Date();
+  let years = b.getFullYear() - a.getFullYear();
+  const beforeAnniv = (b.getMonth()<a.getMonth()) || (b.getMonth()===a.getMonth() && b.getDate()<a.getDate());
+  if(beforeAnniv) years--;
+  return years;
+}
+function daysUntilNext(month, day, ref=new Date()){
+  const y = ref.getFullYear();
+  let target = new Date(y, month-1, day);
+  if(target < new Date(ref.getFullYear(), ref.getMonth(), ref.getDate())) target = new Date(y+1, month-1, day);
+  const diff = Math.ceil((target - ref) / (1000*60*60*24));
+  return {days: diff, dateISO: toISO(target)};
+}
+
+/* ------------------------ Confetti (simple) ------------------------ */
+function fireConfetti(count=60){
+  const area = $('#confetti');
+  area.innerHTML = '';
+  const colors = ['#f59e0b','#84cc16','#22d3ee','#f43f5e','#a78bfa','#34d399'];
+  for(let i=0;i<count;i++){
+    const p = document.createElement('i');
+    p.style.left = Math.random()*100+'%';
+    p.style.background = colors[(Math.random()*colors.length)|0];
+    p.style.animationDuration = (4+Math.random()*3)+'s';
+    p.style.opacity = (0.7+Math.random()*0.3).toFixed(2);
+    p.style.transform = `translateY(0) rotate(${Math.random()*360}deg)`;
+    p.style.width = (6+Math.random()*6)+'px';
+    p.style.height = (8+Math.random()*10)+'px';
+    area.appendChild(p);
+  }
+  // stop after 5s
+  setTimeout(()=> area.innerHTML='', 5000);
+}
+
+/* ------------------------ Rendering ------------------------ */
+function renderList(){
+  const data = load();
+  $('#countTag').textContent = data.length;
+  const box = $('#soldierList');
+  if(!data.length){
+    box.innerHTML = `<div class="muted">No soldiers yet. Add using the form above or click "Seed Examples".</div>`;
+    return;
+  }
+  box.innerHTML = data
+    .sort((a,b)=> a.name.localeCompare(b.name))
+    .map(s => {
+      const age = yearsBetween(s.dob);
+      const svc = yearsBetween(s.doj);
+      return `
+        <div class="soldier">
+          <div>
+            <div><strong>${s.name}</strong> ${s.unit ? `<span class="tag">${s.unit}</span>`:''}</div>
+            <div class="meta">
+              DOB: ${fmt(s.dob)} · Age: ${age}y
+              &nbsp; | &nbsp;
+              Join: ${fmt(s.doj)} · Service: ${svc}y
+            </div>
+          </div>
+          <div class="row">
+            <button class="ghost" onclick='editSoldier("${s.id}")'>Edit</button>
+            <button class="danger" onclick='removeSoldier("${s.id}")'>Delete</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+}
+
+function renderDashboard(){
+  const data = load();
+  const t = today(); $('#todayTag').textContent = new Date(t.iso).toLocaleDateString();
+  const todayW = [];
+  const upcomingB = [];
+  const upcomingA = [];
+
+  data.forEach(s=>{
+    const bd = monthDay(s.dob);
+    const jd = monthDay(s.doj);
+
+    // Today?
+    if(bd.m===t.m && bd.d===t.d){
+      todayW.push({
+        type:'birthday',
+        html: wishHTML('birthday', s, s.dob, yearsBetween(s.dob)+' years young 🎉')
+      });
+    }
+    if(jd.m===t.m && jd.d===t.d){
+      const yrs = yearsBetween(s.doj, t.iso) + 1; // anniversary count (1st, 2nd, …)
+      todayW.push({
+        type:'anniversary',
+        html: wishHTML('anniversary', s, s.doj, ordinal(yrs) + ' Year of Service 🇮🇳')
+      });
+    }
+
+    // Upcoming (next 30 days)
+    const upB = daysUntilNext(bd.m, bd.d);
+    const upA = daysUntilNext(jd.m, jd.d);
+    if(upB.days>0 && upB.days<=30) upcomingB.push({s, days: upB.days, dateISO: upB.dateISO, type:'birthday'});
+    if(upA.days>0 && upA.days<=30) upcomingA.push({s, days: upA.days, dateISO: upA.dateISO, type:'anniversary'});
+  });
+
+  // Render today's
+  const boxT = $('#todayWishes');
+  if(!todayW.length){
+    boxT.innerHTML = `<div class="muted">No birthdays or anniversaries today.</div>`;
+  } else {
+    boxT.innerHTML = todayW.map(w=>w.html).join('');
+    fireConfetti();
+  }
+
+  // Render upcoming (sorted by days)
+  upcomingB.sort((a,b)=>a.days-b.days);
+  upcomingA.sort((a,b)=>a.days-b.days);
+
+  $('#upcomingBirthdays').innerHTML = upcomingB.length ? upcomingB.map(x=>{
+    const age = yearsBetween(x.s.dob, x.dateISO);
+    return `
+      <div class="wish">
+        <div class="icon bday">🎂</div>
+        <div>
+          <div><strong>${x.s.name}</strong> ${x.s.unit?`<span class="tag">${x.s.unit}</span>`:''}</div>
+          <div class="when">${fmt(x.dateISO)} • turns ${age+1} in ${x.days} day(s)</div>
+        </div>
+      </div>`;
+  }).join('') : `<div class="muted">No upcoming birthdays in next 30 days.</div>`;
+
+  $('#upcomingAnniversaries').innerHTML = upcomingA.length ? upcomingA.map(x=>{
+    const yrs = yearsBetween(x.s.doj, x.dateISO) + 1;
+    return `
+      <div class="wish">
+        <div class="icon ann">🪖</div>
+        <div>
+          <div><strong>${x.s.name}</strong> ${x.s.unit?`<span class="tag">${x.s.unit}</span>`:''}</div>
+          <div class="when">${fmt(x.dateISO)} • ${ordinal(yrs)} Joining Anniversary in ${x.days} day(s)</div>
+        </div>
+      </div>`;
+  }).join('') : `<div class="muted">No upcoming anniversaries in next 30 days.</div>`;
+}
+
+function wishHTML(kind, s, dateISO, sub){
+  const icon = kind==='birthday' ? '🎂' : '🪖';
+  const cls  = kind==='birthday' ? 'bday' : 'ann';
+  const title= kind==='birthday' ? `Happy Birthday, ${s.name}!` : `Happy Joining Anniversary, ${s.name}!`;
+  return `
+    <div class="wish">
+      <div class="icon ${cls}">${icon}</div>
+      <div>
+        <div><strong>${title}</strong> ${s.unit?`<span class="tag">${s.unit}</span>`:''}</div>
+        <div class="when">${fmt(dateISO)} • ${sub}</div>
+      </div>
+    </div>`;
+}
+
+function ordinal(n){
+  const s=["th","st","nd","rd"], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]);
+}
+
+/* ------------------------ CRUD ------------------------ */
+function addOrUpdateSoldier(e){
+  e.preventDefault();
+  const id  = $('#sid').value || uid();
+  const name= $('#name').value.trim();
+  const unit= $('#unit').value.trim();
+  const dob = $('#dob').value;
+  const doj = $('#doj').value;
+  if(!name || !dob || !doj) return false;
+
+  const data = load();
+  const idx = data.findIndex(x=>x.id===id);
+  const payload = {id,name,unit,dob,doj};
+  if(idx>=0) data[idx] = payload; else data.push(payload);
+  save(data);
+  resetForm();
+  renderList(); renderDashboard();
+  return false;
+}
+function editSoldier(id){
+  const s = load().find(x=>x.id===id);
+  if(!s) return;
+  $('#sid').value = s.id;
+  $('#name').value= s.name;
+  $('#unit').value= s.unit||'';
+  $('#dob').value = s.dob;
+  $('#doj').value = s.doj;
+  $('#name').focus();
+}
+function removeSoldier(id){
+  if(!confirm('Remove this soldier?')) return;
+  save(load().filter(x=>x.id!==id));
+  if($('#sid').value===id) resetForm();
+  renderList(); renderDashboard();
+}
+function resetForm(){
+  $('#sid').value=''; $('#form').reset();
+}
+
+/* ------------------------ Helpers: Seed & Purge ------------------------ */
+function seed(){
+  const data = load();
+  if(data.length && !confirm('Replace current list with sample soldiers?')) return;
+  const y = new Date().getFullYear();
+  const pad = n=>String(n).padStart(2,'0');
+  const todayObj = today();
+  const todayISO = todayObj.iso;
+  function dateShift(iso, days){
+    const d = new Date(iso); d.setDate(d.getDate()+days); return toISO(d);
+  }
+  const samples = [
+    {name:'Rfn. Arjun Singh', unit:'A Coy', dob:`${y-25}-${pad(todayObj.m)}-${pad(todayObj.d)}`, doj:`${y-5}-${pad(todayObj.m)}-${pad(todayObj.d)}`}, // both today
+    {name:'L/Nk. Rohit Kumar', unit:'B Coy', dob:dateShift(todayISO, 7).replace(String(y), String(y-24)), doj:dateShift(todayISO, 7).replace(String(y), String(y-3))},
+    {name:'Sapper Manish Rawat', unit:'Engr', dob:dateShift(todayISO, 15).replace(String(y), String(y-27)), doj:`${y-2}-01-20`},
+    {name:'Gnr. Pawan Meena', unit:'Arty', dob:`${y-28}-12-05`, doj:dateShift(todayISO, 27).replace(String(y), String(y-1))},
+  ].map(s => ({id:uid(), ...s}));
+  save(samples);
+  renderList(); renderDashboard();
+}
+function purge(){
+  if(!confirm('Clear all saved soldiers?')) return;
+  save([]); resetForm(); renderList(); renderDashboard();
+}
+
+/* ------------------------ Init ------------------------ */
+(function init(){
+  // Boot with seed if empty (first time)
+  if(!load().length){ seed(); }
+  renderList(); renderDashboard();
+})();
+</script>
+</body>
+</html>

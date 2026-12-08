@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Indian Army - Duty & Attendance</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; background:#f4f6f9; }
+    header { background:#2b3e50; color:white; padding:15px; text-align:center; }
+    h2 { margin-top:20px; color:#2b3e50; }
+    section { padding:20px; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; }
+    table, th, td { border:1px solid #ccc; }
+    th, td { padding:8px; text-align:center; }
+    .calendar { display:grid; grid-template-columns: repeat(7, 1fr); gap:5px; margin-top:10px; }
+    .day { background:white; border:1px solid #ccc; padding:10px; min-height:60px; cursor:pointer; position:relative; }
+    .day.marked-in { background:#d4edda; }
+    .day.marked-out { background:#f8d7da; }
+    .day .duty { font-size:12px; color:#2b3e50; position:absolute; bottom:2px; left:2px; }
+    .controls { margin-top:10px; }
+    button { padding:6px 12px; margin:5px; border:none; cursor:pointer; border-radius:4px; }
+    button:hover { opacity:0.8; }
+    .btn-primary { background:#2b3e50; color:white; }
+    .btn-danger { background:#c82333; color:white; }
+    .summary { margin-top:10px; font-weight:bold; }
+    input, select { padding:5px; margin:5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Indian Army - Duty Schedule & Attendance</h1>
+  </header>
+
+  <section>
+    <h2>Duty Schedule</h2>
+    <div>
+      <input type="text" id="dutyName" placeholder="Duty name" />
+      <input type="date" id="dutyDate" />
+      <button class="btn-primary" onclick="addDuty()">Add Duty</button>
+    </div>
+    <table id="dutyTable">
+      <thead>
+        <tr><th>Date</th><th>Duty</th><th>Action</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Month-wise Attendance</h2>
+    <div class="controls">
+      <button onclick="prevMonth()">Previous</button>
+      <span id="monthLabel"></span>
+      <button onclick="nextMonth()">Next</button>
+    </div>
+    <div class="calendar" id="calendar"></div>
+    <div class="controls">
+      <button class="btn-primary" onclick="markIn()">Mark IN</button>
+      <button class="btn-danger" onclick="markOut()">Mark OUT</button>
+      <button onclick="exportCSV()">Export CSV</button>
+    </div>
+    <div class="summary" id="summary"></div>
+  </section>
+
+  <script>
+    let duties = JSON.parse(localStorage.getItem('duties') || '[]');
+    let attendance = JSON.parse(localStorage.getItem('attendance') || '{}');
+    let currentDate = new Date();
+    let selectedDay = null;
+
+    function saveData() {
+      localStorage.setItem('duties', JSON.stringify(duties));
+      localStorage.setItem('attendance', JSON.stringify(attendance));
+    }
+
+    function addDuty() {
+      let name = document.getElementById('dutyName').value.trim();
+      let date = document.getElementById('dutyDate').value;
+      if (!name || !date) return alert("Enter duty name and date!");
+      duties.push({ name, date });
+      saveData();
+      renderDuties();
+      renderCalendar();
+    }
+
+    function deleteDuty(index) {
+      duties.splice(index, 1);
+      saveData();
+      renderDuties();
+      renderCalendar();
+    }
+
+    function renderDuties() {
+      let tbody = document.querySelector("#dutyTable tbody");
+      tbody.innerHTML = "";
+      duties.forEach((d, i) => {
+        let tr = document.createElement("tr");
+        tr.innerHTML = `<td>${d.date}</td><td>${d.name}</td>
+          <td><button class="btn-danger" onclick="deleteDuty(${i})">Delete</button></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderCalendar() {
+      let year = currentDate.getFullYear();
+      let month = currentDate.getMonth();
+      document.getElementById('monthLabel').innerText =
+        currentDate.toLocaleString('default', { month:'long', year:'numeric' });
+
+      let firstDay = new Date(year, month, 1).getDay();
+      let daysInMonth = new Date(year, month+1, 0).getDate();
+
+      let calendar = document.getElementById('calendar');
+      calendar.innerHTML = "";
+
+      for (let i=0; i<firstDay; i++) {
+        let blank = document.createElement('div');
+        calendar.appendChild(blank);
+      }
+
+      for (let day=1; day<=daysInMonth; day++) {
+        let div = document.createElement('div');
+        div.className = "day";
+        let dateKey = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        div.innerText = day;
+
+        if (attendance[dateKey] === 'in') div.classList.add('marked-in');
+        if (attendance[dateKey] === 'out') div.classList.add('marked-out');
+
+        let dutyForDay = duties.find(d => d.date === dateKey);
+        if (dutyForDay) {
+          let span = document.createElement('span');
+          span.className = "duty";
+          span.innerText = dutyForDay.name;
+          div.appendChild(span);
+        }
+
+        div.onclick = () => { selectedDay = dateKey; highlightSelected(div); };
+        calendar.appendChild(div);
+      }
+
+      updateSummary();
+    }
+
+    function highlightSelected(dayDiv) {
+      document.querySelectorAll('.day').forEach(d => d.style.outline = "");
+      dayDiv.style.outline = "2px solid #007bff";
+    }
+
+    function markIn() {
+      if (!selectedDay) return alert("Select a date");
+      attendance[selectedDay] = 'in';
+      saveData(); renderCalendar();
+    }
+    function markOut() {
+      if (!selectedDay) return alert("Select a date");
+      attendance[selectedDay] = 'out';
+      saveData(); renderCalendar();
+    }
+
+    function prevMonth() { currentDate.setMonth(currentDate.getMonth()-1); renderCalendar(); }
+    function nextMonth() { currentDate.setMonth(currentDate.getMonth()+1); renderCalendar(); }
+
+    function updateSummary() {
+      let values = Object.values(attendance);
+      let ins = values.filter(v=>v==='in').length;
+      let outs = values.filter(v=>v==='out').length;
+      document.getElementById('summary').innerText = `Total IN: ${ins}, OUT: ${outs}`;
+    }
+
+    function exportCSV() {
+      let csv = "Date,Status\n";
+      for (let [date,status] of Object.entries(attendance)) {
+        csv += `${date},${status}\n`;
+      }
+      let blob = new Blob([csv], {type:'text/csv'});
+      let link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = "attendance.csv";
+      link.click();
+    }
+
+    renderDuties();
+    renderCalendar();
+  </script>
+</body>
+</html>
